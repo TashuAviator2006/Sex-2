@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ශ්‍රී ලංකා බස් ගේම්</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Game Header -->
+        <div class="game-header">
+            <h1>🚌 ශ්‍රී ලංකා බස් ගේම්</h1>
+            <div class="game-stats">
+                <div class="stat">
+                    <span>ලකුණු:</span>
+                    <span id="score">0</span>
+                </div>
+                <div class="stat">
+                    <span>ඉන්ධන:</span>
+                    <span id="fuel">100</span>%
+                </div>
+                <div class="stat">
+                    <span>මුදල්:</span>
+                    <span id="money">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Canvas -->
+        <div class="game-area">
+            <canvas id="gameCanvas" width="800" height="500"></canvas>
+            
+            <!-- Game Controls -->
+            <div class="controls">
+                <div class="control-row">
+                    <button id="upBtn" class="control-btn">▲</button>
+                </div>
+                <div class="control-row">
+                    <button id="leftBtn" class="control-btn">◀</button>
+                    <button id="brakeBtn" class="control-btn brake">BRK</button>
+                    <button id="rightBtn" class="control-btn">▶</button>
+                </div>
+                <div class="control-row">
+                    <button id="downBtn" class="control-btn">▼</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Messages -->
+        <div id="gameMessage" class="game-message"></div>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="screen">
+            <div class="screen-content">
+                <h2>🚌 ශ්‍රී ලංකා බස් ගේම්</h2>
+                <p>බස් එක පැදවීමෙන් ගමන් කරන්න, නැවතුම්පල් වල නතර වී ගමිකයින් රැගෙන යන්න!</p>
+                <button id="startBtn" class="btn">ගේම් අරඹන්න</button>
+                <div class="instructions">
+                    <h3>පාලනය:</h3>
+                    <p>▲ = ඉදිරියට | ▼ = පසුපසට | ◀▶ = හැරවීම | BRK = බ්‍රේක්</p>
+                    <p>Keyboard: WASD හෝ Arrow Keys</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="gameOverScreen" class="screen hidden">
+            <div class="screen-content">
+                <h2>ගේම් අවසන්!</h2>
+                <p>ඔබේ අවසාන ලකුණු: <span id="finalScore">0</span></p>
+                <p>උපයළ මුදල්: Rs. <span id="finalMoney">0</span></p>
+                <button id="restartBtn" class="btn">නැවත උත්සාහ කරන්න</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.game-container {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    overflow: hidden;
+    max-width: 900px;
+    width: 100%;
+}
+
+.game-header {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.game-header h1 {
+    margin-bottom: 15px;
+    font-size: 28px;
+}
+
+.game-stats {
+    display: flex;
+    justify-content: space-around;
+    background: rgba(255,255,255,0.2);
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.stat {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.game-area {
+    position: relative;
+    padding: 20px;
+}
+
+#gameCanvas {
+    border: 3px solid #333;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #87CEEB 0%, #98FB98 100%);
+    display: block;
+    margin: 0 auto;
+}
+
+.controls {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.control-row {
+    margin: 5px 0;
+}
+
+.control-btn {
+    width: 60px;
+    height: 60px;
+    font-size: 20px;
+    margin: 0 5px;
+    border: none;
+    border-radius: 50%;
+    background: #3498db;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.control-btn:hover {
+    background: #2980b9;
+    transform: scale(1.1);
+}
+
+.control-btn:active {
+    transform: scale(0.95);
+}
+
+.brake {
+    background: #e74c3c;
+    width: 80px;
+    border-radius: 30px;
+}
+
+.brake:hover {
+    background: #c0392b;
+}
+
+.game-message {
+    text-align: center;
+    padding: 10px;
+    font-weight: bold;
+    color: #27ae60;
+    min-height: 30px;
+}
+
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.screen-content {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    max-width: 500px;
+    width: 90%;
+}
+
+.screen.hidden {
+    display: none;
+}
+
+.btn {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    font-size: 18px;
+    border-radius: 25px;
+    cursor: pointer;
+    margin: 20px 0;
+    transition: all 0.3s;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.instructions {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.instructions h3 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+.instructions p {
+    margin: 5px 0;
+    color: #7f8c8d;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .game-container {
+        margin: 10px;
+    }
+    
+    #gameCanvas {
+        width: 100%;
+        height: auto;
+    }
+    
+    .control-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 16px;
+    }
+    
+    .brake {
+        width: 70px;
+    }
+}
+class BusGame {
+    constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        
+        // Game state
+        this.gameRunning = false;
+        this.score = 0;
+        this.money = 0;
+        this.fuel = 100;
+        this.level = 1;
+        
+        // Bus properties
+        this.bus = {
+            x: 400,
+            y: 400,
+            width: 80,
+            height: 40,
+            speed: 0,
+            maxSpeed: 8,
+            acceleration: 0.2,
+            deceleration: 0.1,
+            rotation: 0,
+            rotationSpeed: 3
+        };
+        
+        // Game objects
+        this.busStops = [];
+        this.passengers = [];
+        this.obstacles = [];
+        
+        // Controls
+        this.keys = {};
+        this.setupControls();
+        
+        // Initialize game
+        this.init();
+    }
+    
+    init() {
+        this.createBusStops();
+        this.createPassengers();
+        this.setupEventListeners();
+        this.gameLoop();
+    }
+    
+    setupEventListeners() {
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            this.keys[e.key.toLowerCase()] = true;
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            this.keys[e.key.toLowerCase()] = false;
+        });
+        
+        // Touch controls
+        document.getElementById('upBtn').addEventListener('mousedown', () => this.keys['arrowup'] = true);
+        document.getElementById('upBtn').addEventListener('mouseup', () => this.keys['arrowup'] = false);
+        document.getElementById('downBtn').addEventListener('mousedown', () => this.keys['arrowdown'] = true);
+        document.getElementById('downBtn').addEventListener('mouseup', () => this.keys['arrowdown'] = false);
+        document.getElementById('leftBtn').addEventListener('mousedown', () => this.keys['arrowleft'] = true);
+        document.getElementById('leftBtn').addEventListener('mouseup', () => this.keys['arrowleft'] = false);
+        document.getElementById('rightBtn').addEventListener('mousedown', () => this.keys['arrowright'] = true);
+        document.getElementById('rightBtn').addEventListener('mouseup', () => this.keys['arrowright'] = false);
+        document.getElementById('brakeBtn').addEventListener('mousedown', () => this.keys[' '] = true);
+        document.getElementById('brakeBtn').addEventListener('mouseup', () => this.keys[' '] = false);
+        
+        // Game buttons
+        document.getElementById('startBtn').addEventListener('click', () => this.startGame());
+        document.getElementById('restartBtn').addEventListener('click', () => this.restartGame());
+    }
+    
+    setupControls() {
+        this.keys = {
+            'w': false, 'arrowup': false,
+            's': false, 'arrowdown': false,
+            'a': false, 'arrowleft': false,
+            'd': false, 'arrowright': false,
+            ' ': false // brake
+        };
+    }
+    
+    startGame() {
+        document.getElementById('startScreen').classList.add('hidden');
+        this.gameRunning = true;
+        this.showMessage("ගේම් ආරම්භය! බස් නැවතුම්පල් වල නතර වී ගමිකයින් රැගෙන යන්න!");
+    }
+    
+    restartGame() {
+        document.getElementById('gameOverScreen').classList.add('hidden');
+        this.score = 0;
+        this.money = 0;
+        this.fuel = 100;
+        this.level = 1;
+        
+        this.bus = {
+            x: 400,
+            y: 400,
+            width: 80,
+            height: 40,
+            speed: 0,
+            maxSpeed: 8,
+            acceleration: 0.2,
+            deceleration: 0.1,
+            rotation: 0,
+            rotationSpeed: 3
+        };
+        
+        this.busStops = [];
+        this.passengers = [];
+        this.createBusStops();
+        this.createPassengers();
+        this.gameRunning = true;
+    }
+    
+    createBusStops() {
+        this.busStops = [
+            { x: 100, y: 100, width: 60, height: 20, active: true, passengers: 3 },
+            { x: 600, y: 150, width: 60, height: 20, active: true, passengers: 2 },
+            { x: 200, y: 300, width: 60, height: 20, active: true, passengers: 4 },
+            { x: 500, y: 350, width: 60, height: 20, active: true, passengers: 1 }
+        ];
+    }
+    
+    createPassengers() {
+        this.passengers = [
+            { x: 120, y: 80, width: 15, height: 15, waiting: true },
+            { x: 620, y: 130, width: 15, height: 15, waiting: true },
+            { x: 220, y: 280, width: 15, height: 15, waiting: true },
+            { x: 520, y: 330, width: 15, height: 15, waiting: true }
+        ];
+    }
+    
+    updateBus() {
+        // Acceleration
+        if (this.keys['w'] || this.keys['arrowup']) {
+            this.bus.speed += this.bus.acceleration;
+        }
+        
+        // Deceleration/Braking
+        if (this.keys['s'] || this.keys['arrowdown'] || this.keys[' ']) {
+            this.bus.speed -= this.bus.deceleration * 2;
+        }
+        
+        // Natural deceleration
+        if (!this.keys['w'] && !this.keys['arrowup'] && !this.keys['s'] && !this.keys['arrowdown']) {
+            if (this.bus.speed > 0) this.bus.speed -= this.bus.deceleration;
+            if (this.bus.speed < 0) this.bus.speed += this.bus.deceleration;
+        }
+        
+        // Speed limits
+        this.bus.speed = Math.max(-this.bus.maxSpeed/2, Math.min(this.bus.speed, this.bus.maxSpeed));
+        
+        // Rotation
+        if (this.keys['a'] || this.keys['arrowleft']) {
+            this.bus.rotation -= this.bus.rotationSpeed * (Math.abs(this.bus.speed) / this.bus.maxSpeed);
+        }
+        
+        if (this.keys['d'] || this.keys['arrowright']) {
+            this.bus.rotation += this.bus.rotationSpeed * (Math.abs(this.bus.speed) / this.bus.maxSpeed);
+        }
+        
+        // Movement
+        const rad = this.bus.rotation * Math.PI / 180;
+        this.bus.x += Math.sin(rad) * this.bus.speed;
+        this.bus.y -= Math.cos(rad) * this.bus.speed;
+        
+        // Boundary checking
+        this.bus.x = Math.max(0, Math.min(this.canvas.width - this.bus.width, this.bus.x));
+        this.bus.y = Math.max(0, Math.min(this.canvas.height - this.bus.height, this.bus.y));
+        
+        // Fuel consumption
+        if (Math.abs(this.bus.speed) > 0.1) {
+            this.fuel -= 0.02;
+            if (this.fuel <= 0) {
+                this.fuel = 0;
+                this.bus.speed *= 0.95; // Slow down when out of fuel
+            }
+        }
+    }
+    
+    checkCollisions() {
+        // Check bus stop collisions
+        for (let i = 0; i < this.busStops.length; i++) {
+            const stop = this.busStops[i];
+            if (stop.active && this.isColliding(this.bus, stop)) {
+                if (this.bus.speed < 2) { // Only if moving slowly
+                    this.collectPassengers(stop);
+                }
+            }
+        }
+        
+        // Check if fuel is empty
+        if (this.fuel <= 0 && Math.abs(this.bus.speed) < 0.5) {
+            this.gameOver("ඉන්ධන අවසන්!");
+        }
+    }
+    
+    isColliding(obj1, obj2) {
+        return obj1.x < obj2.x + obj2.width &&
+               obj1.x + obj1.width > obj2.x &&
+               obj1.y < obj2.y + obj2.height &&
+               obj1.y + obj1.height > obj2.y;
+    }
+    
+    collectPassengers(stop) {
+        if (stop.passengers > 0) {
+            const earnings = stop.passengers * 50;
+            this.money += earnings;
+            this.score += stop.passengers * 100;
+            stop.passengers = 0;
+            stop.active = false;
+            
+            this.showMessage(`ගමිකයින් ${stop.passengers}ක් රැගෙන ගියා! +Rs.${earnings}`);
+            
+            // Refuel a bit
+            this.fuel = Math.min(100, this.fuel + 10);
+        }
+    }
+    
+    updateGameStats() {
+        document.getElementById('score').textContent = this.score;
+        document.getElementById('fuel').textContent = Math.max(0, Math.floor(this.fuel));
+        document.getElementById('money').textContent = this.money;
+    }
+    
+    showMessage(message) {
+        const messageEl = document.getElementById('gameMessage');
+        messageEl.textContent = message;
+        setTimeout(() => {
+            messageEl.textContent = '';
+        }, 3000);
+    }
+    
+    gameOver(reason) {
+        this.gameRunning = false;
+        document.getElementById('finalScore').textContent = this.score;
+        document.getElementById('finalMoney').textContent = this.money;
+        document.getElementById('gameOverScreen').classList.remove('hidden');
+        this.showMessage(reason);
+    }
+    
+    drawBus() {
+        this.ctx.save();
+        this.ctx.translate(this.bus.x + this.bus.width/2, this.bus.y + this.bus.height/2);
+        this.ctx.rotate(this.bus.rotation * Math.PI / 180);
+        
+        // Bus body
+        this.ctx.fillStyle = '#e74c3c';
+        this.ctx.fillRect(-this.bus.width/2, -this.bus.height/2, this.bus.width, this.bus.height);
+        
+        // Bus windows
+        this.ctx.fillStyle = '#3498db';
+        this.ctx.fillRect(-this.bus.width/2 + 5, -this.bus.height/2 + 5, this.bus.width - 10, 8);
+        
+        // Bus details
+        this.ctx.fillStyle = '#f1c40f';
+        this.ctx.fillRect(-this.bus.width/2 + 10, -this.bus.height/2 + 15, 10, 10); // Headlight
+        this.ctx.fillRect(this.bus.width/2 - 20, -this.bus.height/2 + 15, 10, 10); // Headlight
+        
+        this.ctx.restore();
+    }
+    
+    drawBusStops() {
+        this.ctx.fillStyle = '#27ae60';
+        this.busStops.forEach(stop => {
+            if (stop.active) {
+                this.ctx.fillRect(stop.x, stop.y, stop.width, stop.height);
+                
+                // Draw passengers waiting
+                this.ctx.fillStyle = '#e67e22';
+                for (let i = 0; i < stop.passengers; i++) {
+                    this.ctx.fillRect(stop.x + i * 15, stop.y - 15, 10, 10);
+                }
+                this.ctx.fillStyle = '#27ae60';
+            }
+        });
+    }
+    
+    drawRoad() {
+        // Main road
+        this.ctx.fillStyle = '#7f8c8d';
+        this.ctx.fillRect(0, this.canvas.height/2 - 25, this.canvas.width, 50);
+        
+        // Road markings
+        this.ctx.fillStyle = '#f1c40f';
+        for (let i = 0; i < this.canvas.width; i += 40) {
+            this.ctx.fillRect(i, this.canvas.height/2 - 2, 20, 4);
+        }
+    }
+    
+    draw() {
+        // Clear canvas
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        
+        // Draw background
+        this.ctx.fillStyle = '#87CEEB';
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        
+        // Draw road
+        this.drawRoad();
+        
+        // Draw bus stops
+        this.drawBusStops();
+        
+        // Draw bus
+        this.drawBus();
+        
+        // Draw HUD
+        this.drawHUD();
+    }
+    
+    drawHUD() {
+        // Fuel gauge
+        this.ctx.fillStyle = this.fuel > 20 ? '#27ae60' : '#e74c3c';
+        this.ctx.fillRect(20, 20, this.fuel * 2, 20);
+        this.ctx.strokeStyle = '#2c3e50';
+        this.ctx.strokeRect(20, 20, 200, 20);
+        
+        this.ctx.fillStyle = '#2c3e50';
+        this.ctx.font = '14px Arial';
+        this.ctx.fillText('ඉන්ධන', 20, 15);
+    }
+    
+    gameLoop() {
+        if (this.gameRunning) {
+            this.updateBus();
+            this.checkCollisions();
+            this.updateGameStats();
+            this.draw();
+        }
+        
+        requestAnimationFrame(() => this.gameLoop());
+    }
+}
+
+// Start the game when page loads
+window.addEventListener('load', () => {
+    new BusGame();
+})
